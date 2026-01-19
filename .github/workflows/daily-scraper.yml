@@ -1,0 +1,66 @@
+name: Daily News Scraper
+
+on:
+  # Запуск щодня о 6:00 UTC (8:00 за київським часом)
+  schedule:
+    - cron: '0 6 * * *'
+
+  # Можливість запустити вручну через GitHub UI
+  workflow_dispatch:
+
+jobs:
+  scrape-news:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Create .env file
+      run: |
+        echo "DB_TYPE=${{ secrets.DB_TYPE }}" >> .env
+        echo "DB_HOST=${{ secrets.DB_HOST }}" >> .env
+        echo "DB_PORT=${{ secrets.DB_PORT }}" >> .env
+        echo "DB_NAME=${{ secrets.DB_NAME }}" >> .env
+        echo "DB_USER=${{ secrets.DB_USER }}" >> .env
+        echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> .env
+
+    - name: Setup database
+      run: python setup_database.py
+
+    - name: Run news scraper
+      run: python run_scraper.py --spiders all
+
+    - name: Archive scraped data
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: scraped-news-${{ github.run_number }}
+        path: |
+          data/*.json
+          data/*.csv
+        retention-days: 30
+
+    - name: Send notification on failure
+      if: failure()
+      run: |
+        echo "News scraper failed! Check the logs."
+        # Тут можна додати відправку повідомлень (Telegram, Email, Slack)

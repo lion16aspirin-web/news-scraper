@@ -1,0 +1,16 @@
+# Core Framework
+flask>=3.0.0
+flask-cors>=4.0.0
+gunicorn>=21.2.0
+
+# Database
+sqlalchemy>=2.0.23
+psycopg2-binary>=2.9.9
+
+# Utilities
+python-dotenv>=1.0.0
+pytz>=2023.3
+
+# Scrapy (optional, for scraper functionality)
+scrapy>=2.11.0
+feedparser>=6.0.10

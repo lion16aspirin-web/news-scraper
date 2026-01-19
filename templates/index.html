@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Scraper Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>📰 News Scraper Dashboard</h1>
+            <div class="status-badges">
+                <span class="badge" id="pg-status">PostgreSQL: <span>...</span></span>
+                <span class="badge" id="chroma-status">ChromaDB: <span>...</span></span>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="dashboard">📊 Дашборд</button>
+            <button class="tab-btn" data-tab="news">📰 Новини</button>
+            <button class="tab-btn" data-tab="rag">🔍 RAG Пошук</button>
+            <button class="tab-btn" data-tab="scraper">⚙️ Scraper</button>
+        </nav>
+
+        <!-- Tab Contents -->
+        <div class="tabs-content">
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard-tab">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <div class="stat-label">Всього новин</div>
+                            <div class="stat-value" id="total-news">0</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-info">
+                            <div class="stat-label">За сьогодні</div>
+                            <div class="stat-value" id="today-news">0</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🗃️</div>
+                        <div class="stat-info">
+                            <div class="stat-label">Векторна БД</div>
+                            <div class="stat-value" id="vector-count">0</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">📡</div>
+                        <div class="stat-info">
+                            <div class="stat-label">Джерел</div>
+                            <div class="stat-value" id="sources-count">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Новини по джерелах</h3>
+                        <div id="sources-chart" class="chart-container"></div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Останні новини</h3>
+                        <div id="recent-news" class="news-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Tab -->
+            <div class="tab-content" id="news-tab">
+                <div class="filters-bar">
+                    <input type="text" id="search-input" placeholder="🔍 Пошук новин..." class="search-input">
+
+                    <select id="source-filter" class="filter-select">
+                        <option value="">Всі джерела</option>
+                    </select>
+
+                    <button class="btn btn-primary" onclick="loadNews()">Оновити</button>
+                </div>
+
+                <div id="news-container" class="news-grid">
+                    <!-- Новини завантажуються тут -->
+                </div>
+
+                <div class="pagination" id="pagination">
+                    <!-- Пагінація -->
+                </div>
+            </div>
+
+            <!-- RAG Search Tab -->
+            <div class="tab-content" id="rag-tab">
+                <div class="rag-search-container">
+                    <h2>🤖 Семантичний пошук (RAG)</h2>
+                    <p class="subtitle">Знаходить новини за змістом, а не тільки по ключовим словам</p>
+
+                    <div class="search-box">
+                        <textarea id="rag-query"
+                                  class="rag-input"
+                                  placeholder="Напишіть запит, наприклад: 'новини про штучний інтелект' або 'технологічні досягнення'"
+                                  rows="3"></textarea>
+
+                        <div class="search-controls">
+                            <label>
+                                Кількість результатів:
+                                <input type="number" id="rag-results" value="5" min="1" max="20">
+                            </label>
+                            <button class="btn btn-primary btn-large" onclick="ragSearch()">
+                                🔍 Знайти схожі новини
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="rag-results-container" class="rag-results">
+                        <!-- Результати з'являться тут -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scraper Tab -->
+            <div class="tab-content" id="scraper-tab">
+                <h2>⚙️ Запуск Scraper</h2>
+                <p class="subtitle">Виберіть джерела для збору новин</p>
+
+                <div class="scraper-controls">
+                    <div class="sources-selector">
+                        <h3>Джерела:</h3>
+                        <div id="sources-list" class="sources-grid">
+                            <!-- Джерела завантажуються тут -->
+                        </div>
+                    </div>
+
+                    <div class="scraper-actions">
+                        <button class="btn btn-success btn-large" onclick="startScraper()">
+                            ▶️ Запустити Scraper
+                        </button>
+                        <button class="btn btn-secondary" onclick="selectAllSources()">
+                            ✓ Вибрати всі
+                        </button>
+                        <button class="btn btn-secondary" onclick="deselectAllSources()">
+                            ✗ Скинути
+                        </button>
+                    </div>
+
+                    <div id="scraper-status" class="status-message"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
